@@ -1,0 +1,13 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.vscode/
+data/*.db
+data/*.db-journal
+static/outputs/uploads/*
+static/outputs/crops/*
+static/outputs/thumbs/*
+static/outputs/exports/*
+!static/outputs/**/.gitkeep

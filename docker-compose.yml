@@ -1,0 +1,18 @@
+services:
+  annapurna-ai:
+    build: .
+    image: annapurna-ai:latest
+    container_name: annapurna-ai
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8000}:8000"
+    volumes:
+      - ./static/outputs:/app/static/outputs
+      - ./data:/app/data
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

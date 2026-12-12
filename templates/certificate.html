@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quality Certificate #{{ scan.id }} — Annapurna AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F5F2;
+      --surface: #FFFFFF;
+      --alt: #FAF9F6;
+      --border: #E4E2DC;
+      --graphite: #16181D;
+      --muted: #5F636B;
+      --copper: #C2592B;
+      --copper-hover: #A6471E;
+      --copper-soft: #FDF1EC;
+      --copper-bd: #F2C9B6;
+      --sage: #157347;
+      --amber: #B4690E;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--graphite);
+      padding: 28px;
+    }
+
+    .toolbar {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .print-btn {
+      background: var(--copper);
+      color: #FFFFFF;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .print-btn:hover { background: var(--copper-hover); }
+
+    .cert-card {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--surface);
+      padding: 36px 42px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--graphite);
+    }
+
+    /* Header */
+    .cert-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      border-bottom: 2px solid var(--copper);
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+    }
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 7px;
+      background: var(--graphite);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--graphite);
+      letter-spacing: 0.05em;
+    }
+    .brand-name span { color: var(--copper); }
+    .brand-lab {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 3px;
+      font-weight: 500;
+    }
+
+    .cert-meta {
+      text-align: right;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+    .cert-meta strong {
+      color: var(--graphite);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+    }
+    .cert-badge {
+      display: inline-block;
+      background: var(--copper-soft);
+      color: var(--copper);
+      border: 1px solid var(--copper-bd);
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    /* Metadata + Scan Thumbnail */
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .meta-table td {
+      padding: 7.5px 4px;
+      border-bottom: 1px solid #EFECE6;
+    }
+    .meta-table td:first-child {
+      color: var(--muted);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      width: 44%;
+    }
+    .meta-table td:last-child {
+      font-weight: 600;
+      color: var(--graphite);
+    }
+
+    .scan-thumb-box {
+      background: var(--graphite);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 185px;
+      padding: 6px;
+      border: 1px solid var(--border);
+    }
+    .scan-thumb-box img {
+      max-width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+    }
+
+    /* Summary Strip */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      background: var(--alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--copper);
+      border-radius: 6px;
+      padding: 14px 18px;
+      margin-bottom: 24px;
+    }
+    .summary-item .lbl {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .summary-item .val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--graphite);
+      margin-top: 3px;
+    }
+    .status-pure { color: var(--sage) !important; }
+    .status-blended { color: var(--amber) !important; }
+
+    /* Composition Table */
+    h3 {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      color: var(--graphite);
+    }
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .comp-table th {
+      text-align: left;
+      background: var(--alt);
+      color: var(--muted);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      padding: 10px 12px;
+      border-bottom: 2px solid var(--border);
+    }
+    .comp-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #EFECE6;
+      vertical-align: middle;
+    }
+    .mono-pct {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+    }
+    .bar-track {
+      width: 140px;
+      height: 7px;
+      background: #ECEAE4;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--copper);
+      border-radius: 3px;
+    }
+
+    /* Footer */
+    .cert-footer {
+      margin-top: 30px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    @media print {
+      body { background: #FFFFFF; padding: 0; }
+      .toolbar { display: none !important; }
+      .cert-card {
+        border: none;
+        border-top: 5px solid var(--graphite);
+        padding: 12px;
+        max-width: 100%;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button class="print-btn" onclick="window.print()">Print / Save PDF Certificate</button>
+  </div>
+
+  <div class="cert-card">
+    <div class="cert-header">
+      <div class="brand-block">
+        <div class="brand-mark">
+          <svg viewBox="0 0 36 36" width="26" height="26" fill="none">
+            <path d="M5 12V7H10M26 7H31V12M31 24V29H26M10 29H5V24" stroke="#C2592B" stroke-width="2" stroke-linecap="square"/>
+            <ellipse cx="18" cy="18" rx="4.5" ry="9.5" transform="rotate(24 18 18)" stroke="#F6F5F2" stroke-width="1.9"/>
+            <line x1="12" y1="18" x2="24" y2="18" stroke="#C2592B" stroke-width="1.4" stroke-dasharray="2 2"/>
+            <circle cx="18" cy="18" r="1.8" fill="#C2592B"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">ANNAPURNA <span>AI</span></div>
+          <div class="brand-lab">Visual Computing and Analytics (VCA) Lab, IIT (BHU), Varanasi</div>
+        </div>
+      </div>
+
+      <div class="cert-meta">
+        <div class="cert-badge">QUALITY CERTIFICATE</div>
+        <div>Cert ID: <strong>ANP-2026-{{ "%04d"|format(scan.id) }}</strong></div>
+        <div>Date: <strong>{{ scan.created_at }}</strong></div>
+      </div>
+    </div>
+
+    <div class="top-grid">
+      <table class="meta-table">
+        <tr><td>Product Name</td><td>{{ scan.product_name or "—" }}</td></tr>
+        <tr><td>Declared Variety</td><td>{{ scan.variety_name or "—" }}</td></tr>
+        <tr><td>Batch No</td><td>{{ scan.batch_no or "—" }}</td></tr>
+        <tr><td>Order No</td><td>{{ scan.order_no or "—" }}</td></tr>
+        <tr><td>Source File</td><td>{{ scan.filename }}</td></tr>
+      </table>
+
+      <div class="scan-thumb-box">
+        <img src="{{ scan.image_url }}" alt="Rice sample scan" />
+      </div>
+    </div>
+
+    <div class="summary-strip">
+      <div class="summary-item">
+        <div class="lbl">Dominant Variety</div>
+        <div class="val">{{ scan.dominant_variety }}</div>
+      </div>
+      <div class="summary-item">
+        <div class="lbl">Purity Status</div>
+        <div class="val {{ 'status-pure' if scan.status == 'PURE' else 'status-blended' }}">{{ scan.status }}</div>
+      </div>
+      <div class="summary-item">
+        <div class="lbl">Dominant Share</div>
+        <div class="val">{{ scan.dominant_percentage }}%</div>
+      </div>
+      <div class="summary-item">
+        <div class="lbl">Total Kernels</div>
+        <div class="val">{{ scan.total_grains }}</div>
+      </div>
+    </div>
+
+    <h3>Blend Composition Analysis</h3>
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Variety Detected</th>
+          <th>Grain Count</th>
+          <th>Percentage (%)</th>
+          <th>Distribution</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in scan.breakdown %}
+        <tr>
+          <td><strong>{{ row.variety }}</strong></td>
+          <td>{{ row.count }}</td>
+          <td class="mono-pct">{{ row.percentage }}%</td>
+          <td>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: {{ row.percentage }}%;"></div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="cert-footer">
+      <span>Generated by Annapurna AI · ConvNeXt-Tiny (18 Varieties)</span>
+      <span>VCA Lab, IIT (BHU), Varanasi</span>
+    </div>
+  </div>
+
+  <script>
+    if (window.self !== window.top) {
+      const tb = document.querySelector(".toolbar");
+      if (tb) tb.style.display = "none";
+      document.body.style.padding = "16px";
+    } else if (new URLSearchParams(window.location.search).get("autoprint") === "1") {
+      window.addEventListener("load", () => setTimeout(() => window.print(), 400));
+    }
+  </script>
+</body>
+</html>

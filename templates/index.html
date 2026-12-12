@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Annapurna AI — Optical Rice Grading &amp; Purity System | VCA Lab, IIT (BHU)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="24" height="24" fill="none">
+          <path d="M5 12V7H10M26 7H31V12M31 24V29H26M10 29H5V24" stroke="#C2592B" stroke-width="2" stroke-linecap="square"/>
+          <ellipse cx="18" cy="18" rx="4.5" ry="9.5" transform="rotate(24 18 18)" stroke="#F6F5F2" stroke-width="1.9"/>
+          <line x1="12" y1="18" x2="24" y2="18" stroke="#C2592B" stroke-width="1.4" stroke-dasharray="2 2"/>
+          <circle cx="18" cy="18" r="1.8" fill="#C2592B"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">ANNAPURNA <span>AI</span></div>
+        <div class="brand-subtitle">VCA Lab · IIT (BHU), Varanasi</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="classify">
+        Classify Sample
+      </button>
+      <button class="nav-tab" data-tab="history">
+        History &amp; Certificates <span id="historyBadge" class="nav-badge">0</span>
+      </button>
+    </nav>
+
+    <div class="nav-status">
+      <span class="status-dot" id="modelDot"></span>
+      <span id="modelStatusText">Checking model...</span>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Flat Industrial Header Band -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="hero-eyebrow">OPTICAL GRAIN INSPECTION PLATFORM · VCA LAB, IIT (BHU)</div>
+        <h1>Automated Rice Grading &amp; Purity Certification.</h1>
+        <p class="hero-desc">
+          High-resolution spread-grain segmentation, vertical kernel orientation, and ConvNeXt-Tiny classification across 18 commercial Indian rice varieties.
+        </p>
+        <div class="hero-actions">
+          <a href="#workspace" class="btn btn-primary">Open Inspection Console</a>
+          <a href="#architecture" class="btn btn-ghost-light">System Architecture</a>
+        </div>
+      </div>
+
+      <!-- Flat Specification Sheet -->
+      <div class="spec-panel">
+        <div class="spec-panel-head">
+          <span>SYSTEM SPECIFICATION</span>
+          <span class="spec-tag">PRODUCTION BUILD</span>
+        </div>
+        <div class="spec-grid">
+          <div class="spec-cell">
+            <span class="spec-k">MODEL BACKBONE</span>
+            <strong class="spec-v">ConvNeXt-Tiny</strong>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-k">VALIDATION ACC</span>
+            <strong class="spec-v accent">94.3%</strong>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-k">COVERED CLASSES</span>
+            <strong class="spec-v">18 Varieties</strong>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-k">SCAN SUPPORT</span>
+            <strong class="spec-v">Up to 143 MP</strong>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-k">PREPROCESSING</span>
+            <strong class="spec-v">Otsu + Letterbox 224²</strong>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-k">PURITY THRESHOLD</span>
+            <strong class="spec-v">≥ 95.0% Pure</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main id="workspace" class="container">
+    <div class="workspace-header">
+      <div>
+        <span class="section-kicker">INSPECTION CONSOLE</span>
+        <h2>Rice Sample Analysis &amp; Batch Certification</h2>
+      </div>
+    </div>
+
+    <!-- ==================== CLASSIFY VIEW ==================== -->
+    <section id="tab-classify" class="tab-view active">
+      <div class="dashboard-grid">
+        <!-- Left Card: Upload Rice Sample -->
+        <div class="card upload-card">
+          <div class="card-header">
+            <div>
+              <h3>Upload Rice Sample</h3>
+              <p class="card-sub">Flatbed spread-grain scan on matte black background</p>
+            </div>
+            <div class="sample-picker">
+              <select id="sampleSelect">
+                <option value="">Load sample scan...</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="dropZone" class="preview-box">
+            <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.bmp" hidden />
+            <div id="uploadPlaceholder" class="upload-placeholder">
+              <div class="upload-icon-box">⬆</div>
+              <p class="upload-title">Drop a rice scan image here</p>
+              <p class="upload-sub">JPG, PNG, BMP · or select a built-in sample above</p>
+            </div>
+            <img id="previewImage" class="preview-img hidden" alt="Uploaded rice scan" />
+          </div>
+
+          <div class="card-footer">
+            <div class="footer-left">
+              <span id="inferenceStatusPill" class="pill pill-muted">IDLE</span>
+              <span id="selectedFileName" class="file-name">No image selected</span>
+            </div>
+            <div class="footer-actions">
+              <button id="changeImageBtn" class="btn btn-secondary hidden">Change</button>
+              <button id="runInferenceBtn" class="btn btn-primary" disabled>RUN INFERENCE</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Classification Analysis + Save Form -->
+        <div class="right-column">
+          <div class="card analysis-card">
+            <div class="card-header">
+              <div>
+                <h3>Classification Analysis</h3>
+                <p class="card-sub">Per-kernel ConvNeXt-Tiny variety aggregation</p>
+              </div>
+              <span id="inferenceTimeBadge" class="time-badge hidden"></span>
+            </div>
+
+            <!-- Empty State -->
+            <div id="analysisEmpty" class="state-box">
+              <div class="state-icon">◎</div>
+              <h4>Awaiting Sample</h4>
+              <p>Upload a high-resolution rice scan or choose a sample to run kernel-level classification.</p>
+            </div>
+
+            <!-- Loading State -->
+            <div id="analysisLoading" class="state-box hidden">
+              <div class="spinner"></div>
+              <h4>Running Optical Pipeline...</h4>
+              <p>Segmenting individual kernels, aligning orientation, and classifying via ConvNeXt-Tiny.</p>
+            </div>
+
+            <!-- Results State -->
+            <div id="analysisResults" class="hidden">
+              <div class="result-top-row">
+                <span id="purityPill" class="pill pill-pure">PURE</span>
+                <div class="kpi-group">
+                  <div class="kpi"><strong id="kpiGrains">0</strong> <span>GRAINS</span></div>
+                  <div class="kpi"><strong id="kpiDominantPct">0%</strong> <span>DOMINANT</span></div>
+                </div>
+              </div>
+
+              <div class="dominant-block">
+                <div class="label-sm">DOMINANT VARIETY DETECTED</div>
+                <div id="dominantVarietyText" class="dominant-title">—</div>
+              </div>
+
+              <div class="breakdown-section">
+                <div class="label-sm">BLEND COMPOSITION BREAKDOWN</div>
+                <div id="stackedBar" class="stacked-bar"></div>
+                <div id="breakdownList" class="breakdown-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Save Classification Card -->
+          <div id="saveCard" class="card save-card hidden">
+            <div class="card-header">
+              <div>
+                <h3>Save &amp; Certify Batch</h3>
+                <p class="card-sub">Log batch metadata to History to generate an official Quality Certificate.</p>
+              </div>
+            </div>
+            <form id="saveForm" class="form-grid">
+              <div class="form-field">
+                <label for="productName">PRODUCT NAME</label>
+                <input type="text" id="productName" placeholder="e.g. Daawat Traditional" />
+              </div>
+              <div class="form-field">
+                <label for="varietyName">DECLARED VARIETY</label>
+                <input type="text" id="varietyName" placeholder="e.g. PUSA 1121" />
+              </div>
+              <div class="form-field">
+                <label for="batchNo">BATCH NO</label>
+                <input type="text" id="batchNo" placeholder="e.g. BT-2026-042" />
+              </div>
+              <div class="form-field">
+                <label for="orderNo">ORDER NO</label>
+                <input type="text" id="orderNo" placeholder="e.g. ORD-2026-001" />
+              </div>
+              <div class="form-actions">
+                <button type="submit" id="saveScanBtn" class="btn btn-primary">Save Classification</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Per-Grain Inspection Grid -->
+      <div id="grainsCard" class="card grains-card hidden">
+        <div class="card-header">
+          <div>
+            <h3>Individual Grain Inspection</h3>
+            <p class="card-sub">Vertically aligned kernel crops with per-grain predictions and confidence scores.</p>
+          </div>
+          <div id="grainFilters" class="filter-pills"></div>
+        </div>
+        <div id="grainsGrid" class="grains-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== HISTORY VIEW ==================== -->
+    <section id="tab-history" class="tab-view hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>Classification History &amp; Certificates</h3>
+            <p class="card-sub">Auditable batch logs, per-grain inspections, and printable VCA Lab quality certificates.</p>
+          </div>
+          <button id="refreshHistoryBtn" class="btn btn-secondary">Refresh</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>IMAGE</th>
+                <th>PRODUCT / VARIETY</th>
+                <th>BATCH / ORDER</th>
+                <th>DOMINANT VARIETY</th>
+                <th>STATUS</th>
+                <th>GRAINS</th>
+                <th>DATE &amp; TIME</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+              <tr><td colspan="8" class="empty-row">No saved scans yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Flat System Architecture Strip -->
+    <section id="architecture" class="arch-band">
+      <div class="band-head">
+        <span class="section-kicker">PIPELINE OVERVIEW</span>
+        <h2>Industrial Optical Inspection Workflow</h2>
+      </div>
+      <div class="arch-grid">
+        <div class="arch-card">
+          <div class="arch-step">STAGE 01</div>
+          <h4>Kernel Segmentation</h4>
+          <p>Automated Otsu thresholding and contour extraction isolate every grain from high-resolution flatbed scans in under one second.</p>
+        </div>
+        <div class="arch-card">
+          <div class="arch-step">STAGE 02</div>
+          <h4>Morphology Preservation</h4>
+          <p>Each grain is rotated vertically and square-letterboxed to 224×224 so natural length-to-width ratios stay undistorted.</p>
+        </div>
+        <div class="arch-card">
+          <div class="arch-step">STAGE 03</div>
+          <h4>Batch Certification</h4>
+          <p>GPU-accelerated ConvNeXt-Tiny classifies all kernels across 18 varieties and produces an auditable purity certificate.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal for Inspecting Saved Scan Grains -->
+  <div id="inspectModal" class="modal hidden">
+    <div class="modal-backdrop" id="closeModalBackdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h3 id="modalTitle">Scan Details</h3>
+          <p id="modalSubtitle" class="card-sub"></p>
+        </div>
+        <button id="closeModalBtn" class="icon-btn">✕</button>
+      </div>
+      <div id="modalFilters" class="filter-pills" style="margin-bottom: 14px;"></div>
+      <div id="modalGrainsGrid" class="grains-grid"></div>
+    </div>
+  </div>
+
+  <!-- Floating Modal for Quality Certificate Preview & Print -->
+  <div id="certModal" class="modal hidden">
+    <div class="modal-backdrop" id="closeCertBackdrop"></div>
+    <div class="modal-content cert-modal-content">
+      <div class="cert-modal-header">
+        <button id="certBackBtn" class="btn btn-secondary btn-sm">← Back</button>
+        <h3>Print Quality Certificate</h3>
+        <div style="width: 72px;"></div>
+      </div>
+
+      <div class="cert-iframe-wrap">
+        <iframe id="certIframe" class="cert-iframe" title="Quality Certificate Preview"></iframe>
+      </div>
+
+      <div class="cert-modal-footer">
+        <button id="certCancelBtn" class="btn btn-secondary">Cancel</button>
+        <button id="certPrintBtn" class="btn btn-primary">Print Certificate</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <strong>Annapurna AI</strong> &copy; 2026 · Visual Computing and Analytics (VCA) Lab, IIT (BHU), Varanasi
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
