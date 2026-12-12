@@ -74,6 +74,15 @@ function bindTabs() {
       if (target === "history") loadHistory(true);
     });
   });
+
+  const consoleLink = document.querySelector('a[href="#workspace"]');
+  if (consoleLink) {
+    consoleLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      const classifyTab = document.querySelector('.nav-tab[data-tab="classify"]');
+      if (classifyTab) classifyTab.click();
+    });
+  }
 }
 
 /* ==================== UPLOAD & INFERENCE ==================== */
